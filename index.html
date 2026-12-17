@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Таро Райдера-Вейта • Три карти</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito:wght@500;600;700&display=swap');
+
+    :root {
+      --gold: #e7c688;
+      --gold-dim: #b28f52;
+      --parchment: #f4e6cc;
+      --parchment-dark: #e1cda7;
+      --ink: #2a1c13;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 18%, #42306b 0%, #23183b 58%, #150e24 100%);
+      color: var(--gold);
+      font-family: 'Nunito', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 44px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 10px;
+      border: 2px solid rgba(231, 198, 136, 0.35);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1020px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.25rem, 3vw, 2.05rem);
+      letter-spacing: 0.07em;
+      color: #f7e2b6;
+      text-align: center;
+      padding: 8px 24px;
+      border-top: 2px solid var(--gold-dim);
+      border-bottom: 2px solid var(--gold-dim);
+      background: rgba(27, 19, 45, 0.7);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 22px;
+    }
+
+    .deck-stack {
+      position: relative;
+      width: 92px;
+      height: 148px;
+      cursor: pointer;
+    }
+
+    .deck-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      border: 2px solid var(--gold);
+      background: radial-gradient(circle at center, #3c2e66 0%, #22183b 100%);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease;
+    }
+
+    .deck-layer::after {
+      content: "☾ ✦ ☽";
+      color: var(--gold);
+      font-size: 1.05rem;
+      border: 1px dashed rgba(231, 198, 136, 0.6);
+      padding: 44px 8px;
+      border-radius: 4px;
+    }
+
+    .deck-layer:nth-child(1) { transform: translate(-4px, -4px); }
+    .deck-layer:nth-child(2) { transform: translate(-2px, -2px); }
+    .deck-layer:nth-child(3) { transform: translate(0, 0); }
+
+    .deck-stack:hover .deck-layer:nth-child(3) {
+      transform: translateY(-5px);
+    }
+
+    .deck-stack.shuffling .deck-layer:nth-child(1) {
+      animation: shuffleL 0.55s ease-in-out 2;
+    }
+    .deck-stack.shuffling .deck-layer:nth-child(3) {
+      animation: shuffleR 0.55s ease-in-out 2;
+    }
+
+    @keyframes shuffleL {
+      0%, 100% { transform: translate(-4px, -4px) rotate(0deg); }
+      50% { transform: translate(-42px, 4px) rotate(-14deg); }
+    }
+    @keyframes shuffleR {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(42px, -4px) rotate(14deg); }
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 11px 18px;
+      border-radius: 6px;
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #3b2d5c 0%, #22183a 100%);
+      color: #f8e7c2;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.15);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: linear-gradient(180deg, #e7c688 0%, #bc914a 100%);
+      color: #23162f;
+      border-color: #fff2cf;
+    }
+
+    .status {
+      font-size: 0.86rem;
+      color: #e8d8ff;
+      background: rgba(231, 198, 136, 0.14);
+      border: 1px solid rgba(231, 198, 136, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .cards-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+        max-width: 320px;
+      }
+    }
+
+    .slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Стандартні пропорції карти (приблизно 4 : 7) */
+    .card-box {
+      width: 100%;
+      aspect-ratio: 4 / 7;
+      border-radius: 10px;
+      border: 3px solid var(--gold-dim);
+      background: rgba(24, 17, 42, 0.72);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      padding: 8px;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+
+    .card-box.empty:hover {
+      border-color: var(--gold);
+      transform: translateY(-3px);
+    }
+
+    .card-box.empty::before {
+      content: "✦\AНатисніть,\Aщоб витягти";
+      white-space: pre;
+      text-align: center;
+      color: rgba(231, 198, 136, 0.58);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .card-box.revealed {
+      background: #f4e7ce;
+      border-color: var(--gold);
+      cursor: default;
+      animation: flipCard 0.5s ease;
+    }
+
+    @keyframes flipCard {
+      0% { transform: rotateY(90deg) scale(0.92); opacity: 0.4; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+
+    canvas.pixel-card {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      border: 2px solid #231812;
+      background: #f4e6c8;
+    }
+
+    .caption {
+      width: 100%;
+      min-height: 94px;
+      background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+      border: 2px solid var(--gold-dim);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--ink);
+      text-align: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .caption.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-name {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #2c1a10;
+    }
+
+    .card-desc {
+      font-size: 0.87rem;
+      line-height: 1.38;
+      color: #453022;
+    }
+
+    .forecast {
+      width: 100%;
+      background: linear-gradient(180deg, var(--parchment) 0%, #e6d4b0 100%);
+      border: 3px solid var(--gold-dim);
+      border-radius: 10px;
+      padding: 20px 24px;
+      color: var(--ink);
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .forecast.visible {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .forecast h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.18rem;
+      color: #4b2d15;
+      margin-bottom: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .forecast p {
+      font-size: 1rem;
+      line-height: 1.6;
+      max-width: 820px;
+      margin: 0 auto 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ТАРО РАЙДЕРА-ВЕЙТА • ТРИ КАРТИ</h1>
+
+    <div class="top-controls">
+      <div class="deck-stack" id="deckStack" title="Натисніть для дії з колодою">
+        <div class="deck-layer"></div>
+        <div class="deck-layer"></div>
+        <div class="deck-layer"></div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <div class="btn-row">
+          <button id="shuffleBtn">Перемішати колоду</button>
+          <button id="drawBtn" class="primary">Витягти карту (0/3)</button>
+          <button id="resetBtn">Новий розклад</button>
+        </div>
+        <div class="status" id="status">Колода з 78 карт готова</div>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="slot" data-i="0">
+        <div class="card-box empty" onclick="drawCard()"></div>
+        <div class="caption"></div>
+      </div>
+      <div class="slot" data-i="1">
+        <div class="card-box empty" onclick="drawCard()"></div>
+        <div class="caption"></div>
+      </div>
+      <div class="slot" data-i="2">
+        <div class="card-box empty" onclick="drawCard()"></div>
+        <div class="caption"></div>
+      </div>
+    </div>
+
+    <section class="forecast" id="forecast">
+      <h2>✦ ЗАГАЛЬНИЙ ПРОГНОЗ ✦</h2>
+      <p id="forecastText"></p>
+      <div class="btn-row">
+        <button onclick="shuffleAndReset()">Перемішати знову</button>
+        <button class="primary" onclick="resetGame()">Новий розклад</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Файли спрайт-листів у тій самій папці на GitHub
+    const SHEET_FILES = {
+      major:     { src: "major.png",     cols: 7, rows: 3 },
+      wands:     { src: "wands.png",     cols: 7, rows: 2 },
+      cups:      { src: "cups.png",      cols: 7, rows: 2 },
+      swords:    { src: "swords.png",    cols: 7, rows: 2 },
+      pentacles: { src: "pentacles.png", cols: 7, rows: 2 }
+    };
+
+    const loadedSheets = {};
+
+    Object.entries(SHEET_FILES).forEach(([key, cfg]) => {
+      const img = new Image();
+      img.onload = () => {
+        loadedSheets[key] = img;
+      };
+      img.src = cfg.src;
+    });
+
+    const MAJOR_ARCANA = [
+      { idx: 0,  name: "0. Блазень",         desc: "Легкий новий старт, відкриті горизонти й приємні несподіванки." },
+      { idx: 1,  name: "I. Маг",            desc: "У вас є всі інструменти, щоб втілити задумане у світлу реальність." },
+      { idx: 2,  name: "II. Верховна Жриця", desc: "Спокійна інтуїція та внутрішня мудрість підкажуть правильний крок." },
+      { idx: 3,  name: "III. Імператриця",  desc: "Тепло, творчий розквіт, затишок і щедрі плоди ваших зусиль." },
+      { idx: 4,  name: "IV. Імператор",     desc: "Впевненість, ясний порядок і надійна опора у справах." },
+      { idx: 5,  name: "V. Ієрофант",      desc: "Мудра порада, добрий досвід і підтримка вчасно." },
+      { idx: 6,  name: "VI. Закохані",      desc: "Гармонія, щирі почуття та вибір серцем на користь радості." },
+      { idx: 7,  name: "VII. Колісниця",    desc: "Впевнений рух уперед і заслужена перемога." },
+      { idx: 8,  name: "VIII. Сила",        desc: "М’яка внутрішня стійкість, доброта й спокійна впевненість." },
+      { idx: 9,  name: "IX. Відлюдник",     desc: "Світлий ліхтар ясності: ви легко знайдете вірну відповідь." },
+      { idx: 10, name: "X. Колесо Фортуни", desc: "Щасливий поворот долі та приємні можливості." },
+      { idx: 11, name: "XI. Справедливість", desc: "Чесна рівновага й гармонійний результат." },
+      { idx: 12, name: "XII. Повішений",    desc: "Свіжий погляд відкриє несподівано вдале рішення." },
+      { idx: 13, name: "XIII. Смерть",      desc: "Добре оновлення: усе зайве відходить, звільняючи місце світлу." },
+      { idx: 14, name: "XIV. Поміркованість", desc: "Спокійний ритм, злагода та м’яке втілення планів." },
+      { idx: 15, name: "XV. Диявол",       desc: "Усвідомлення власних бажань повертає свободу й легкість." },
+      { idx: 16, name: "XVI. Вежа",         desc: "Швидке очищення простору на користь міцнішого майбутнього." },
+      { idx: 17, name: "XVII. Зірка",       desc: "Надія, натхнення та здійснення світлих мрій." },
+      { idx: 18, name: "XVIII. Місяць",     desc: "Чутливість і яскрава уява — туман розвіється на радість вам." },
+      { idx: 19, name: "XIX. Сонце",        desc: "Тепло, радість, успіх і щире піднесення." },
+      { idx: 20, name: "XX. Суд",           desc: "Пробудження нових сил і радісне визнання." },
+      { idx: 21, name: "XXI. Світ",         desc: "Гармонійне завершення етапу та тріумф." }
+    ];
+
+    const SUITS = [
+      { id: "wands",     title: "Жезлів",    color: "#d96b38", accent: "#f2be54", theme: "натхнення й сміливих ідей" },
+      { id: "cups",      title: "Кубків",    color: "#3f79b8", accent: "#8bc6e8", theme: "тепла й щирих емоцій" },
+      { id: "swords",    title: "Мечів",     color: "#5d6f94", accent: "#d8e4f5", theme: "ясності думок і вдалих рішень" },
+      { id: "pentacles", title: "Пентаклів", color: "#4e8a55", accent: "#e5be56", theme: "затишку й стабільних успіхів" }
+    ];
+
+    const RANKS = [
+      { name: "Туз",       text: "Яскравий початок і щедрий шанс." },
+      { name: "Двійка",    text: "Гармонійний баланс і вдалий крок." },
+      { name: "Трійка",    text: "Радість, підтримка й перші успіхи." },
+      { name: "Четвірка",  text: "Спокійна опора й приємний відпочинок." },
+      { name: "П’ятірка",  text: "Корисний досвід, що веде до кращого." },
+      { name: "Шістка",    text: "Тепла підтримка й легкість." },
+      { name: "Сімка",     text: "Впевненість допомагає досягти свого." },
+      { name: "Вісімка",   text: "Швидкий рух вперед до мети." },
+      { name: "Дев’ятка",  text: "Приємне задоволення від результатів." },
+      { name: "Десятка",   text: "Повнота досвіду й перехід на новий рівень." },
+      { name: "Паж",       text: "Добра звістка та цікаве відкриття." },
+      { name: "Лицар",    text: "Сміливий поступ і жива енергія." },
+      { name: "Королева",  text: "Мудра турбота, впевненість і гармонія." },
+      { name: "Король",    text: "Зріла майстерність і надійний успіх." }
+    ];
+
+    function buildDeck() {
+      const cards = MAJOR_ARCANA.map((m) => ({
+        sheetKey: "major",
+        sheetIdx: m.idx,
+        name: m.name,
+        desc: m.desc,
+        isMajor: true
+      }));
+
+      SUITS.forEach((suit) => {
+        RANKS.forEach((rank, rIdx) => {
+          cards.push({
+            sheetKey: suit.id,
+            sheetIdx: rIdx,
+            name: `${rank.name} ${suit.title}`,
+            desc: `${rank.text} У сфері ${suit.theme}.`,
+            suit,
+            isMajor: false
+          });
+        });
+      });
+
+      return cards;
+    }
+
+    let deck = buildDeck();
+    let drawn = [];
+    let shuffling = false;
+
+    const deckStack = document.getElementById("deckStack");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const drawBtn = document.getElementById("drawBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusEl = document.getElementById("status");
+    const forecastEl = document.getElementById("forecast");
+    const forecastText = document.getElementById("forecastText");
+
+    function shuffleArr(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    function updateButtons() {
+      drawBtn.textContent = `Витягти карту (${drawn.length}/3)`;
+      drawBtn.disabled = drawn.length >= 3 || shuffling;
+      shuffleBtn.disabled = shuffling;
+    }
+
+    function shuffleDeck() {
+      if (shuffling) return;
+      shuffling = true;
+      deckStack.classList.add("shuffling");
+      statusEl.textContent = "Перемішуємо колоду з 78 карт...";
+      updateButtons();
+
+      setTimeout(() => {
+        shuffleArr(deck);
+        deckStack.classList.remove("shuffling");
+        shuffling = false;
+        statusEl.textContent = "Колоду перемішано! Витягніть 3 карти.";
+        updateButtons();
+      }, 1100);
+    }
+
+    function shuffleAndReset() {
+      resetGame();
+      shuffleDeck();
+    }
+
+    // Автоматичне масштабування кожної карти до стандартного розміру карти (64x112 пікселів на сітці)
+    function renderCard(canvas, card) {
+      const ctx = canvas.getContext("2d");
+      const CARD_W = 64;
+      const CARD_H = 112;
+      canvas.width = CARD_W;
+      canvas.height = CARD_H;
+      ctx.imageSmoothingEnabled = false;
+
+      const sheet = loadedSheets[card.sheetKey];
+      const cfg = SHEET_FILES[card.sheetKey];
+
+      if (sheet && cfg) {
+        const cellW = sheet.width / cfg.cols;
+        const cellH = sheet.height / cfg.rows;
+        const col = card.sheetIdx % cfg.cols;
+        const row = Math.min(Math.floor(card.sheetIdx / cfg.cols), cfg.rows - 1);
+
+        // Вирізаємо ілюстрацію всередині клітинки та вписуємо в стандартний формат карти зі збереженням пропорцій
+        const sx = col * cellW + cellW * 0.05;
+        const sy = row * cellH + cellH * 0.03;
+        const sw = cellW * 0.90;
+        const sh = cellH * 0.82;
+
+        ctx.fillStyle = "#f4e6c8";
+        ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+        const scale = Math.min((CARD_W - 4) / sw, (CARD_H - 4) / sh);
+        const dw = Math.round(sw * scale);
+        const dh = Math.round(sh * scale);
+        const dx = Math.round((CARD_W - dw) / 2);
+        const dy = Math.round((CARD_H - dh) / 2);
+
+        ctx.drawImage(sheet, sx, sy, sw, sh, dx, dy, dw, dh);
+        return;
+      }
+
+      // Піксельний резерв стандартного розміру, якщо файл ще не завантажився
+      ctx.fillStyle = "#f4e6c8";
+      ctx.fillRect(0, 0, CARD_W, CARD_H);
+      ctx.fillStyle = "#241711";
+      ctx.fillRect(3, 3, CARD_W - 6, CARD_H - 6);
+      ctx.fillStyle = card.isMajor ? "#f2d68a" : card.suit.accent;
+      ctx.fillRect(6, 6, CARD_W - 12, CARD_H - 12);
+      ctx.fillStyle = card.isMajor ? "#593b1a" : card.suit.color;
+      ctx.fillRect(22, 38, 20, 36);
+      ctx.fillStyle = "#fff4cc";
+      ctx.fillRect(26, 44, 12, 24);
+    }
+
+    function drawCard() {
+      if (drawn.length >= 3 || shuffling) return;
+      if (deck.length === 0) deck = buildDeck();
+
+      const card = deck.pop();
+      const idx = drawn.length;
+      drawn.push(card);
+
+      const slot = document.querySelector(`.slot[data-i="${idx}"]`);
+      const box = slot.querySelector(".card-box");
+      const caption = slot.querySelector(".caption");
+
+      box.classList.remove("empty");
+      box.classList.add("revealed");
+      box.innerHTML = `<canvas class="pixel-card"></canvas>`;
+      renderCard(box.querySelector("canvas"), card);
+
+      caption.innerHTML = `
+        <div class="card-name">${card.name}</div>
+        <div class="card-desc">${card.desc}</div>
+      `;
+      requestAnimationFrame(() => caption.classList.add("visible"));
+
+      statusEl.textContent =
+        drawn.length < 3
+          ? `Витягнуто карт: ${drawn.length} з 3`
+          : "Розклад готовий! Читайте загальний прогноз нижче.";
+
+      updateButtons();
+      if (drawn.length === 3) {
+        setTimeout(showForecast, 450);
+      }
+    }
+
+    function showForecast() {
+      const starts = [
+        "Попереду на вас чекає світлий і теплий етап, коли події складаються на вашу користь.",
+        "Найближчий час принесе відчуття легкості, гарного настрою та приємного оновлення.",
+        "На горизонті з’являються добрі можливості й новини, які подарують впевненість та натхнення."
+      ];
+      const middles = [
+        "Ваші старання й щирість дадуть красиві плоди, а впевненість допоможе легко рухатися до бажаного.",
+        "Довіряйте своїм ідеям і серцю — попереду багато приємних моментів, підтримки та вдалих рішень.",
+        "Усе складається гармонійно: навіть несподіванки цього періоду відкриють для вас радісні й перспективні шляхи."
+      ];
+      const ends = [
+        "На вас чекає світлий результат, душевний спокій і багато приводів для усмішки!",
+        "Зберігайте тепло у серці та рухайтеся вперед — попереду успіх і добрі подарунки долі!",
+        "Цей час подарує вам радість, гармонію та нову енергію для здійснення мрій!"
+      ];
+
+      const rand = (list) => list[Math.floor(Math.random() * list.length)];
+      forecastText.textContent = `${rand(starts)} ${rand(middles)} ${rand(ends)}`;
+      forecastEl.classList.add("visible");
+      forecastEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function resetGame() {
+      drawn = [];
+      deck = buildDeck();
+      shuffleArr(deck);
+      forecastEl.classList.remove("visible");
+
+      document.querySelectorAll(".slot").forEach((slot) => {
+        const box = slot.querySelector(".card-box");
+        const caption = slot.querySelector(".caption");
+        box.className = "card-box empty";
+        box.innerHTML = "";
+        caption.className = "caption";
+        caption.innerHTML = "";
+      });
+
+      statusEl.textContent = "Новий розклад готовий! Витягніть 3 карти.";
+      updateButtons();
+    }
+
+    shuffleBtn.addEventListener("click", shuffleDeck);
+    drawBtn.addEventListener("click", drawCard);
+    resetBtn.addEventListener("click", resetGame);
+    deckStack.addEventListener("click", () => {
+      if (drawn.length < 3) drawCard();
+      else shuffleAndReset();
+    });
+
+    shuffleArr(deck);
+    updateButtons();
+  </script>
+</body>
+</html>
